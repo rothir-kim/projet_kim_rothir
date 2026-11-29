@@ -9,7 +9,7 @@ const COULEURS: Record<NiveauPollution, string> = {
   Inconnu: '',
 };
 
-/** Colore le fond d'un élément selon le niveau de pollution. */
+// Colore le fond d'un élément selon le niveau de pollution.
 @Directive({
   selector: '[appHighlightPollution]',
 })

@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Le texte affiché dans la fenêtre de confirmation. */
+// Le texte affiché dans la fenêtre de confirmation.
 export interface DemandeConfirmation {
   titre: string;
   message: string;
@@ -8,7 +8,7 @@ export interface DemandeConfirmation {
   boutonConfirmer: string;
 }
 
-/** Ouvre la fenêtre de confirmation et donne la réponse (vrai = confirmé). */
+// Ouvre la fenêtre de confirmation et donne la réponse (vrai = confirmé).
 @Injectable({ providedIn: 'root' })
 export class ConfirmationService {
   private demandeEnCours = signal<DemandeConfirmation | null>(null);
