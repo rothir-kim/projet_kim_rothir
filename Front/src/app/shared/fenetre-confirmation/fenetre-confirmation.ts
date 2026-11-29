@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { ConfirmationService } from '../../core/services/confirmation-service';
 
-/** La fenêtre de confirmation, posée une seule fois dans app.html. */
+// La fenêtre de confirmation, posée une seule fois dans app.html.
 @Component({
   selector: 'app-fenetre-confirmation',
   changeDetection: ChangeDetectionStrategy.OnPush,

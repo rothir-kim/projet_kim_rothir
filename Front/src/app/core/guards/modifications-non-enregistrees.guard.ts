@@ -2,12 +2,12 @@ import { inject } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
 import { ConfirmationService } from '../services/confirmation-service';
 
-/** Ce qu'une page doit savoir dire pour être protégée par le guard ci-dessous. */
+// Ce qu'une page doit savoir dire pour être protégée par le guard ci-dessous.
 export interface AvecModificationsNonEnregistrees {
   aDesModificationsNonEnregistrees(): boolean;
 }
 
-/** Demande confirmation avant de quitter une page dont les modifications ne sont pas enregistrées. */
+// Demande confirmation avant de quitter une page dont les modifications ne sont pas enregistrées.
 export const modificationsNonEnregistreesGuard: CanDeactivateFn<AvecModificationsNonEnregistrees> = (
   page,
 ) => {

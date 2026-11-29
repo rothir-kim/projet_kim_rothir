@@ -5,7 +5,7 @@ import { DetailPollution } from './detail-pollution/detail-pollution';
 import { FormulairePollution } from './formulaire-pollution/formulaire-pollution';
 import { ListePollutions } from './liste-pollutions/liste-pollutions';
 
-/** Routes de la partie pollutions, chargées seulement quand on va sur /pollutions. */
+// Routes de la partie pollutions, chargées seulement quand on va sur /pollutions.
 export const POLLUTION_ROUTES: Routes = [
   { path: '', component: ListePollutions },
   {

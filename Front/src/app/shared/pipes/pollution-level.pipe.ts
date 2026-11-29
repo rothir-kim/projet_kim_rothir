@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 export type NiveauPollution = 'Faible' | 'Modérée' | 'Élevée' | 'Dangereuse' | 'Inconnu';
 
-/** Transforme un indice de dangerosité en niveau (Faible, Modérée, Élevée ou Dangereuse). */
+// Transforme un indice de dangerosité en niveau (Faible, Modérée, Élevée ou Dangereuse).
 @Pipe({
   name: 'pollutionLevel',
 })
