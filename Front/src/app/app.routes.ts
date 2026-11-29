@@ -10,6 +10,10 @@ export const routes: Routes = [
       import('./features/pollutions/pollution.routes').then((m) => m.POLLUTION_ROUTES),
   },
   {
+    path: 'favoris',
+    loadChildren: () => import('./features/favoris/favori.routes').then((m) => m.FAVORI_ROUTES),
+  },
+  {
     path: 'utilisateurs',
     canMatch: [connexionMatchGuard],
     loadChildren: () =>
