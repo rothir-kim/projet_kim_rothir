@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { User } from '../modeles/user.modele';
 import { Login } from '../states/auth/auth.actions';
 import { AuthState } from '../states/auth/auth.state';
+import { FavoritesState } from '../states/favorites/favorites.state';
 import { Entete } from './entete';
 
 @Component({ template: '' })
@@ -24,7 +25,7 @@ describe('Entete : déconnexion', () => {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
-        provideStore([AuthState]),
+        provideStore([AuthState, FavoritesState]),
         provideRouter([
           { path: 'pollutions', component: PageVide },
           { path: 'pollutions/:id', component: PageVide },
