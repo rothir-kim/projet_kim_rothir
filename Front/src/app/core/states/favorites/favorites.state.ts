@@ -51,13 +51,10 @@ export class FavoritesState {
 
   // Retire la pollution si elle est déjà en favori, sinon l'ajoute
   @Action(ToggleFavorite)
-  toggle(ctx: StateContext<FavoritesStateModel>, action: ToggleFavorite): void {
-    const state = ctx.getState();
-    const dejaFavori = state.items.some((p) => p.id === action.payload.id);
-    ctx.patchState({
-      items: dejaFavori
-        ? state.items.filter((p) => p.id !== action.payload.id)
-        : [...state.items, action.payload],
-    });
+  toggle(ctx: StateContext<FavoritesStateModel>, action: ToggleFavorite) {
+    const dejaFavori = ctx.getState().items.some((p) => p.id === action.payload.id);
+    return ctx.dispatch(
+      dejaFavori ? new RemoveFavorite(action.payload.id) : new AddFavorite(action.payload),
+    );
   }
 }
