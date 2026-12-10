@@ -7,6 +7,9 @@ export interface FavoritesStateModel {
   items: Pollution[];
 }
 
+// Compare en texte pour que 3 et "3" désignent la même pollution
+const memeId = (a: number | string, b: number | string): boolean => String(a) === String(b);
+
 @State<FavoritesStateModel>({
   name: 'favorites',
   defaults: { items: [] },
@@ -26,14 +29,14 @@ export class FavoritesState {
   // Donne une fonction qui dit si la pollution d'un identifiant est en favori
   @Selector()
   static isFavorite(state: FavoritesStateModel) {
-    return (id: number | string): boolean => state.items.some((p) => p.id === id);
+    return (id: number | string): boolean => state.items.some((p) => memeId(p.id, id));
   }
 
   @Action(AddFavorite)
   add(ctx: StateContext<FavoritesStateModel>, action: AddFavorite): void {
     const state = ctx.getState();
     // Pas de doublon : on n'ajoute que si l'identifiant n'est pas déjà là
-    if (!state.items.some((p) => p.id === action.payload.id)) {
+    if (!state.items.some((p) => memeId(p.id, action.payload.id))) {
       ctx.patchState({ items: [...state.items, action.payload] });
     }
   }
@@ -41,7 +44,7 @@ export class FavoritesState {
   @Action(RemoveFavorite)
   remove(ctx: StateContext<FavoritesStateModel>, action: RemoveFavorite): void {
     const state = ctx.getState();
-    ctx.patchState({ items: state.items.filter((p) => p.id !== action.payloadId) });
+    ctx.patchState({ items: state.items.filter((p) => !memeId(p.id, action.payloadId)) });
   }
 
   @Action(ClearFavorites)
@@ -52,7 +55,7 @@ export class FavoritesState {
   // Retire la pollution si elle est déjà en favori, sinon l'ajoute
   @Action(ToggleFavorite)
   toggle(ctx: StateContext<FavoritesStateModel>, action: ToggleFavorite) {
-    const dejaFavori = ctx.getState().items.some((p) => p.id === action.payload.id);
+    const dejaFavori = ctx.getState().items.some((p) => memeId(p.id, action.payload.id));
     return ctx.dispatch(
       dejaFavori ? new RemoveFavorite(action.payload.id) : new AddFavorite(action.payload),
     );
