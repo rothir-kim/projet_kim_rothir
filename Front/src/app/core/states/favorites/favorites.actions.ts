@@ -10,6 +10,11 @@ export class RemoveFavorite {
   constructor(public payloadId: number | string) {}
 }
 
+export class UpdateFavorite {
+  static readonly type = '[Favorites] Update';
+  constructor(public payload: Pollution) {}
+}
+
 export class ClearFavorites {
   static readonly type = '[Favorites] Clear';
 }
