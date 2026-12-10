@@ -1,4 +1,13 @@
 <article class="carte">
+  <button
+    type="button"
+    class="carte__favori"
+    [attr.aria-pressed]="estFavori()"
+    [attr.aria-label]="estFavori() ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+    (click)="basculerFavori()"
+  >
+    {{ estFavori() ? '★' : '☆' }}
+  </button>
   @if (pollution().urlPhoto; as urlPhoto) {
     <div class="carte__cadre-photo">
       <img class="carte__photo" [src]="urlPhoto" [alt]="'Photo : ' + pollution().titre" loading="lazy" />

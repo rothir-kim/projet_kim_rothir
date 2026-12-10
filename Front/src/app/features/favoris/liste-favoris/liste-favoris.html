@@ -1,0 +1,26 @@
+<section>
+  <div class="page-entete">
+    <h1>Mes Favoris</h1>
+    @if (favoris().length > 0) {
+      <button type="button" class="bouton bouton--danger" (click)="viderLesFavoris()">
+        Vider tous mes favoris
+      </button>
+    }
+  </div>
+
+  @if (erreurSuppression()) {
+    <div class="alerte" role="alert">{{ erreurSuppression() }}</div>
+  }
+
+  <div class="grille">
+    @for (pollution of favoris(); track pollution.id) {
+      <app-carte-pollution
+        [pollution]="pollution"
+        [style.animation-delay.ms]="$index * 70"
+        (suppressionConfirmee)="supprimer($event)"
+      />
+    } @empty {
+      <p class="etat grille__vide">Aucun favori enregistré</p>
+    }
+  </div>
+</section>

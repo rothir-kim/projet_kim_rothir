@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { UserService } from '../services/user-service';
+import { FavoritesState } from '../states/favorites/favorites.state';
 
 @Component({
   selector: 'app-entete',
@@ -14,6 +16,7 @@ export class Entete {
   private routeur = inject(Router);
 
   utilisateurConnecte = this.serviceUser.utilisateurConnecte;
+  nombreFavoris = inject(Store).selectSignal(FavoritesState.countFavorites);
 
   // On quitte d'abord la page (elle peut demander confirmation), puis on déconnecte
   seDeconnecter(): void {
