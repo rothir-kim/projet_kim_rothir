@@ -6,11 +6,14 @@ export const routes: Routes = [
   { path: '', redirectTo: 'pollutions', pathMatch: 'full' },
   {
     path: 'pollutions',
+    // L'API exige un jeton : sans connexion, on renvoie vers /connexion
+    canMatch: [connexionMatchGuard],
     loadChildren: () =>
       import('./features/pollutions/pollution.routes').then((m) => m.POLLUTION_ROUTES),
   },
   {
     path: 'favoris',
+    canMatch: [connexionMatchGuard],
     loadChildren: () => import('./features/favoris/favori.routes').then((m) => m.FAVORI_ROUTES),
   },
   {
