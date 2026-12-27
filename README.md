@@ -24,7 +24,11 @@ Créer un fichier `api/.env` (il n'est pas envoyé sur GitHub) :
 
 ```
 DATABASE_URL=postgres://postgres:MOT_DE_PASSE@localhost:5432/pollution_db
+JWT_SECRET=UNE_CHAINE_ALEATOIRE_DE_32_CARACTERES_OU_PLUS
+JWT_REFRESH_SECRET=UNE_AUTRE_CHAINE_ALEATOIRE_DE_32_CARACTERES_OU_PLUS
 ```
+
+Pour générer un secret : `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
 
 Puis lancer :
 
@@ -52,28 +56,37 @@ L'API écoute sur `http://localhost:3000`.
 | `DATABASE_URL` | Adresse de connexion à la base PostgreSQL | aucune (obligatoire) |
 | `PORT` | Port d'écoute du serveur | `3000` |
 | `ORIGINES_AUTORISEES` | Origines autorisées par CORS, séparées par des virgules | `http://localhost:4200` |
+| `JWT_SECRET` | Secret qui signe les jetons d'accès (32 caractères minimum) | aucune (obligatoire) |
+| `JWT_REFRESH_SECRET` | Secret qui signe les jetons de rafraîchissement, différent du précédent | aucune (obligatoire) |
+| `JWT_DUREE_ACCES` | Durée de vie du jeton d'accès (`5s`, `15m`, `1h`…) | `15m` |
+| `JWT_DUREE_RAFRAICHISSEMENT` | Durée de vie du jeton de rafraîchissement | `7d` |
+| `NODE_ENV` | Mettre `production` en ligne : le cookie de session devient `Secure` et `SameSite=None` | aucune |
 
 ### Routes
 
-| Méthode | Route | Rôle |
-|---|---|---|
-| GET | `/health` | Vérifie que l'API fonctionne |
-| GET | `/api/pollutions` | Liste des pollutions (de la plus récente à la plus ancienne), avec leur auteur |
-| GET | `/api/pollutions/:id` | Détail d'une pollution |
-| POST | `/api/pollutions` | Ajoute une pollution, avec l'`auteurId` de la personne connectée (réponse `201`) |
-| PUT | `/api/pollutions/:id` | Modifie une pollution |
-| DELETE | `/api/pollutions/:id` | Supprime une pollution (réponse `204`) |
-| GET | `/api/users` | Liste des utilisateurs (sans les mots de passe) |
-| POST | `/api/users` | Crée un utilisateur (réponse `201`) |
-| POST | `/api/users/login` | Connexion fictive : vérifie le login et le mot de passe |
-| DELETE | `/api/users/:id` | Supprime un utilisateur (réponse `204`) |
+| Méthode | Route | Accès | Rôle |
+|---|---|---|---|
+| GET | `/health` | public | Vérifie que l'API fonctionne |
+| POST | `/api/auth/login` | public | Connexion avec `email` et `password` : renvoie `{ accessToken, user }` |
+| POST | `/api/auth/refresh` | cookie | Renouvelle la session avec le cookie de rafraîchissement |
+| POST | `/api/auth/logout` | public | Révoque le jeton de rafraîchissement (réponse `204`) |
+| POST | `/api/users` | public | Crée un utilisateur (réponse `201`) |
+| GET | `/api/pollutions` | jeton | Liste des pollutions (de la plus récente à la plus ancienne), avec leur auteur |
+| GET | `/api/pollutions/:id` | jeton | Détail d'une pollution |
+| POST | `/api/pollutions` | jeton | Ajoute une pollution, avec l'`auteurId` de la personne connectée (réponse `201`) |
+| PUT | `/api/pollutions/:id` | jeton | Modifie une pollution |
+| DELETE | `/api/pollutions/:id` | jeton | Supprime une pollution (réponse `204`) |
+| GET | `/api/users` | jeton | Liste des utilisateurs (sans les mots de passe) |
+| DELETE | `/api/users/:id` | jeton | Supprime un utilisateur (réponse `204`) |
+
+« jeton » veut dire qu'il faut envoyer `Authorization: Bearer <accessToken>`.
 
 Codes d'erreur :
 
 | Code | Signification |
 |---|---|
 | `400` | Données invalides (champ vide, type inconnu, date future, URL de photo invalide, mot de passe trop faible…) : le détail est dans `details` |
-| `401` | Login ou mot de passe incorrect |
+| `401` | Email ou mot de passe incorrect, ou jeton absent, invalide, modifié ou expiré (le message le précise) |
 | `404` | Pollution ou utilisateur introuvable (ou id qui n'est pas un nombre) |
 | `409` | Login ou email déjà utilisé |
 
@@ -91,7 +104,18 @@ Il est haché avec `bcryptjs` dans le modèle avant l'enregistrement (jamais en 
 Chaque pollution déclarée est liée à l'utilisateur qui l'a créée (colonne `auteurId`), et l'API renvoie son prénom et son nom dans `auteur`.
 Les pollutions de départ n'ont pas d'auteur. Si un compte est supprimé, ses pollutions restent mais n'ont plus d'auteur.
 
-La connexion est « fictive » : l'API vérifie le login et le mot de passe, puis renvoie l'utilisateur, sans jeton de sécurité.
+### Authentification (JWT)
+
+La connexion renvoie deux jetons signés avec `jsonwebtoken` (algorithme HS256) :
+
+- **Jeton d'accès** : durée courte (15 minutes par défaut). Il est renvoyé dans le corps (`accessToken`) et dans le header `Authorization: Bearer …`, puis envoyé à chaque requête sur les routes protégées. Le middleware `authenticateJWT` répond `401` s'il est absent, sans le mot `Bearer`, modifié ou expiré.
+- **Jeton de rafraîchissement** : durée longue (7 jours par défaut). Il est déposé dans un cookie `HttpOnly` (illisible par le JavaScript de la page) limité aux routes `/api/auth`. Il sert à obtenir un nouveau jeton d'accès sans redemander le mot de passe. Son identifiant (`jti`) est gardé dans la table `jeton_rafraichissement` : on peut donc le révoquer. `/api/auth/refresh` le remplace à chaque usage (l'ancien ne marche plus) et `/api/auth/logout` le supprime.
+
+Les deux jetons sont signés avec des secrets différents, lus dans l'environnement (jamais dans le code). Le mot de passe n'est jamais dans une réponse, et un email inconnu ou un mauvais mot de passe donnent la même réponse.
+
+Pour tester dans Postman : `POST /api/auth/login` avec `{ "email": "…", "password": "…" }`, puis envoyer `Authorization: Bearer <accessToken>` sur `GET /api/pollutions`. Pour tester l'expiration, lancer l'API avec `JWT_DUREE_ACCES=5s`.
+
+Le front (Angular) ne gère pas encore ces jetons : l'envoi du header et la page de connexion seront faits au TP07.
 
 ### Organisation du code (`api/src/`)
 
@@ -103,19 +127,27 @@ src/
 │   ├── index.ts                     connexion à la base (Sequelize)
 │   ├── validateurs.ts               règles communes (date, URL, mot de passe, téléphone)
 │   ├── pollution.model.ts           description de la table pollution (et lien vers l'auteur)
-│   └── user.model.ts                description de la table utilisateur
+│   ├── user.model.ts                description de la table utilisateur
+│   └── jeton-rafraichissement.model.ts  description de la table des jetons de rafraîchissement
 ├── migrations/
 │   ├── index.ts                     liste des migrations, lancées au démarrage
 │   ├── 001-creation-tables.ts       création des tables
 │   ├── 002-ajout-auteur.ts          ajout de la colonne auteurId
-│   └── 003-pollutions-de-depart.ts  pollutions de départ (si la table est vide)
+│   ├── 003-pollutions-de-depart.ts  pollutions de départ (si la table est vide)
+│   ├── 004-ajout-indice-dangerosite.ts  ajout de l'indice de dangerosité
+│   └── 005-creation-jetons-rafraichissement.ts  table des jetons de rafraîchissement
 ├── middlewares/
+│   ├── jwt.middleware.ts            authenticateJWT : contrôle le jeton Bearer (401)
 │   ├── verifier-id.ts               refuse les id qui ne sont pas des nombres (404)
 │   └── gestion-erreurs.ts           réponses d'erreur communes (400, 409, 500)
+├── services/
+│   └── jetons.ts                    création et vérification des jetons JWT
 ├── controllers/
+│   ├── auth.controller.ts           connexion, rafraîchissement et déconnexion
 │   ├── pollution.controller.ts      ce que fait chaque route des pollutions
 │   └── user.controller.ts           ce que fait chaque route des utilisateurs
 └── routes/
+    ├── auth.routes.ts               les adresses /api/auth
     ├── pollution.routes.ts          les adresses /api/pollutions
     └── user.routes.ts               les adresses /api/users
 ```
@@ -161,7 +193,7 @@ Sans connexion, on peut seulement consulter les pollutions. Les guards sont dans
 Chaque partie de l'appli (`features/pollutions`, `features/auth`, `features/utilisateurs`) a son fichier de routes, chargé à la demande avec `loadChildren` (lazy loading).
 
 Tous les composants utilisent la stratégie `OnPush` : Angular ne les revérifie que si leurs entrées (`input()`) changent, si un événement vient d'eux, ou si un signal qu'ils affichent change. Les données affichées sont donc toujours des signaux, et on crée un nouvel objet au lieu de modifier l'ancien (ex. : les filtres).
-Cette protection ne concerne que l'affichage : l'API, elle, ne vérifie pas qui envoie les requêtes (connexion fictive).
+Ces guards ne protègent que l'affichage. L'API, elle, exige un jeton JWT sur ses routes privées, mais le front ne l'envoie pas encore (TP07).
 
 L'URL de l'API dépend de l'environnement (remplacement configuré par `fileReplacements` dans `angular.json`) :
 
