@@ -2,12 +2,14 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Store } from '@ngxs/store';
 import { AvecModificationsNonEnregistrees } from '../../../core/guards/modifications-non-enregistrees.guard';
 import { HighlightPollutionDirective } from '../../../shared/directives/highlight-pollution.directive';
 import { PollutionSaisie, TYPES_POLLUTION, TypePollution } from '../../../core/modeles/pollution.modele';
 import { PollutionLevelPipe } from '../../../shared/pipes/pollution-level.pipe';
 import { PollutionService } from '../../../core/services/pollution-service';
 import { UserService } from '../../../core/services/user-service';
+import { UpdateFavorite } from '../../../core/states/favorites/favorites.actions';
 import { champInvalide } from '../../../shared/utilitaires/champ-invalide';
 import { lireId } from '../../../shared/utilitaires/lire-id';
 import { messageErreurHttp } from '../../../shared/utilitaires/message-erreur-http';
@@ -27,6 +29,7 @@ export class FormulairePollution implements AvecModificationsNonEnregistrees {
   private serviceUser = inject(UserService);
   private routeur = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private store = inject(Store);
   // Le snapshot suffit : « nouvelle » et « modifier » sont deux routes différentes,
   // donc le composant est recréé à chaque fois.
   private idParametre = inject(ActivatedRoute).snapshot.paramMap.get('id');
@@ -154,6 +157,8 @@ export class FormulairePollution implements AvecModificationsNonEnregistrees {
       // On affiche la fiche de la pollution qui vient d'être enregistrée
       next: (pollution) => {
         this.enregistrementReussi = true;
+        // Si la pollution est en favori, sa copie est mise à jour
+        this.store.dispatch(new UpdateFavorite(pollution));
         this.routeur.navigate(['/pollutions', pollution.id]);
       },
       error: (erreur) => {

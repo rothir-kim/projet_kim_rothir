@@ -5,6 +5,7 @@
 }
 
 .carte {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -22,6 +23,37 @@
 
   &:hover .carte__photo {
     transform: scale(1.06);
+  }
+}
+
+// Étoile des favoris : ronde, dans le coin en haut à droite (au-dessus de la photo)
+.carte__favori {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--bordure);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.2s;
+
+  &:hover {
+    border-color: var(--accent);
+    transform: scale(1.1);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--halo);
+    outline-offset: 2px;
   }
 }
 

@@ -4,6 +4,9 @@
 
     <nav class="entete__navigation" aria-label="Navigation principale">
       <a routerLink="/pollutions" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Pollutions</a>
+      <a routerLink="/favoris" routerLinkActive="actif">
+        Favoris <span class="entete__compteur">{{ nombreFavoris() }}</span>
+      </a>
       @if (utilisateurConnecte()) {
         <a routerLink="/pollutions/nouvelle" routerLinkActive="actif">Nouvelle pollution</a>
         <a routerLink="/utilisateurs" routerLinkActive="actif">Utilisateurs</a>

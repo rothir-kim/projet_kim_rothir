@@ -144,9 +144,12 @@ npm test
 | `/pollutions/nouvelle` | Déclarer une pollution (connexion requise) |
 | `/pollutions/:id` | Détail d'une pollution |
 | `/pollutions/:id/modifier` | Modifier une pollution (connexion requise) |
+| `/favoris` | Liste des pollutions mises en favori, avec un bouton pour tout vider (avec confirmation) |
 | `/utilisateurs` | Liste des utilisateurs (connexion requise) |
 | `/inscription` | Créer un compte (critères du mot de passe, adresse proposée par le service de l'IGN), puis retour à la connexion |
 | `/connexion` | Se connecter (connexion fictive, l'utilisateur est gardé dans le navigateur) |
+
+Les favoris sont gérés par un store NGXS (`src/app/core/states/favorites/`), comme l'utilisateur connecté. Ils sont gardés dans le `localStorage` du navigateur et restent donc après un rechargement de la page. Une étoile sur chaque carte et sur la page de détail permet de les ajouter ou de les retirer, et le lien « Favoris » de l'entête affiche leur nombre.
 
 Sans connexion, on peut seulement consulter les pollutions. Les guards sont dans `src/app/core/guards/` :
 

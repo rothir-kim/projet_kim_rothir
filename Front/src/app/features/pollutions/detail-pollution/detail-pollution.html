@@ -46,9 +46,19 @@
       </div>
     </dl>
 
-    @if (utilisateurConnecte()) {
-      <a class="bouton bouton--principal" [routerLink]="['/pollutions', fiche.id, 'modifier']">Modifier</a>
-    }
+    <div class="detail__actions">
+      <button
+        type="button"
+        class="bouton"
+        [attr.aria-pressed]="estFavori()"
+        (click)="basculerFavori(fiche)"
+      >
+        {{ estFavori() ? '★ Retirer des favoris' : '☆ Ajouter aux favoris' }}
+      </button>
+      @if (utilisateurConnecte()) {
+        <a class="bouton bouton--principal" [routerLink]="['/pollutions', fiche.id, 'modifier']">Modifier</a>
+      }
+    </div>
   </article>
 } @else if (messageErreur()) {
   <div class="panneau">

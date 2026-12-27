@@ -64,6 +64,17 @@
   }
 }
 
+// Pastille avec le nombre de favoris
+.entete__compteur {
+  margin-left: 0.25rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--fond);
+  color: var(--principal);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 // Zone du compte, séparée des pages par un trait
 .entete__compte {
   display: flex;

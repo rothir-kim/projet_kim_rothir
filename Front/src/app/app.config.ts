@@ -5,13 +5,17 @@ import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { provideStore } from '@ngxs/store';
 import { routes } from './app.routes';
 import { AuthState } from './core/states/auth/auth.state';
+import { FavoritesState } from './core/states/favorites/favorites.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(),
-    // L'état 'auth' est gardé dans le localStorage
-    provideStore([AuthState], withNgxsStoragePlugin({ keys: ['auth'] })),
+    // Les états 'auth' et 'favorites' sont gardés dans le localStorage
+    provideStore(
+      [AuthState, FavoritesState],
+      withNgxsStoragePlugin({ keys: ['auth', 'favorites'] }),
+    ),
   ]
 };
