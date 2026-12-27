@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import { compare } from "bcryptjs";
 import { User } from "../models/user.model";
 import { erreursUtilisateur, refuserSiErreurs } from "../models/erreurs-saisie";
 
@@ -36,19 +35,4 @@ export const remove = async (req: Request, res: Response) => {
     return;
   }
   res.status(204).end();
-};
-
-export const login = async (req: Request, res: Response) => {
-  const identifiant = req.body?.login;
-  const motDePasse = req.body?.motDePasse;
-  if (typeof identifiant !== "string" || typeof motDePasse !== "string") {
-    res.status(400).json({ message: "Login et mot de passe obligatoires" });
-    return;
-  }
-  const utilisateur = await User.unscoped().findOne({ where: { login: identifiant } });
-  if (!utilisateur || !(await compare(motDePasse, utilisateur.motDePasse))) {
-    res.status(401).json({ message: "Login ou mot de passe incorrect" });
-    return;
-  }
-  res.json(await User.findByPk(utilisateur.id));
 };

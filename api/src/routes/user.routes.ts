@@ -1,12 +1,13 @@
 import { Router } from "express";
-import { create, getAll, login, remove } from "../controllers/user.controller";
+import { create, getAll, remove } from "../controllers/user.controller";
+import { authenticateJWT } from "../middlewares/jwt.middleware";
 import { verifierId } from "../middlewares/verifier-id";
 
 const router = Router();
 
-router.get("/", getAll);
+router.get("/", authenticateJWT, getAll);
+// Public : une personne sans compte doit pouvoir s'inscrire
 router.post("/", create);
-router.post("/login", login);
-router.delete("/:id", verifierId, remove);
+router.delete("/:id", authenticateJWT, verifierId, remove);
 
 export default router;
