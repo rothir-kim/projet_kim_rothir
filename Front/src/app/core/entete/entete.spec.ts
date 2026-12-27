@@ -35,7 +35,7 @@ describe('Entete : déconnexion', () => {
     });
     store = TestBed.inject(Store);
     routeur = TestBed.inject(Router);
-    store.dispatch(new Login(utilisateur));
+    store.dispatch(new Login({ user: utilisateur, accessToken: 'jeton-acces' }));
   });
 
   async function cliquerSurDeconnexion(): Promise<void> {

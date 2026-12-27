@@ -41,26 +41,38 @@ describe('UserService', () => {
     expect(service.utilisateurConnecte()).toBeNull();
   });
 
-  it('connecter garde l’utilisateur et le persiste dans le localStorage', () => {
-    service.connecter('jdupont', 'secret').subscribe();
-    http.expectOne(`${environment.apiUrl}/users/login`).flush(utilisateur);
+  it('connecter envoie l’email et le mot de passe, avec les cookies', () => {
+    service.connecter('jean@exemple.fr', 'secret').subscribe();
+    const requete = http.expectOne(`${environment.apiUrl}/auth/login`);
+
+    expect(requete.request.method).toBe('POST');
+    expect(requete.request.body).toEqual({ email: 'jean@exemple.fr', password: 'secret' });
+    expect(requete.request.withCredentials).toBe(true);
+    requete.flush({ accessToken: 'jeton-acces', user: utilisateur });
+  });
+
+  it('connecter garde l’utilisateur et le jeton, et les persiste dans le localStorage', () => {
+    service.connecter('jean@exemple.fr', 'secret').subscribe();
+    http.expectOne(`${environment.apiUrl}/auth/login`).flush({ accessToken: 'jeton-acces', user: utilisateur });
 
     expect(service.utilisateurConnecte()).toEqual(utilisateur);
-    expect(JSON.parse(localStorage.getItem('auth')!).user).toEqual(utilisateur);
+    const stocke = JSON.parse(localStorage.getItem('auth')!);
+    expect(stocke.user).toEqual(utilisateur);
+    expect(stocke.accessToken).toBe('jeton-acces');
   });
 
   it('une connexion refusée ne connecte personne', () => {
-    service.connecter('jdupont', 'faux').subscribe({ error: () => undefined });
+    service.connecter('jean@exemple.fr', 'faux').subscribe({ error: () => undefined });
     http
-      .expectOne(`${environment.apiUrl}/users/login`)
+      .expectOne(`${environment.apiUrl}/auth/login`)
       .flush({ message: 'Identifiants invalides' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(service.utilisateurConnecte()).toBeNull();
   });
 
   it('deconnecter vide l’utilisateur et le localStorage', () => {
-    service.connecter('jdupont', 'secret').subscribe();
-    http.expectOne(`${environment.apiUrl}/users/login`).flush(utilisateur);
+    service.connecter('jean@exemple.fr', 'secret').subscribe();
+    http.expectOne(`${environment.apiUrl}/auth/login`).flush({ accessToken: 'jeton-acces', user: utilisateur });
 
     service.deconnecter();
 
@@ -68,5 +80,25 @@ describe('UserService', () => {
     const stocke = JSON.parse(localStorage.getItem('auth')!);
     expect(stocke.user).toBeNull();
     expect(stocke.isAuthenticated).toBe(false);
+    expect(stocke.accessToken).toBeNull();
+  });
+
+  it('deconnecter prévient l’API pour révoquer la session', () => {
+    service.deconnecter();
+
+    const requete = http.expectOne(`${environment.apiUrl}/auth/logout`);
+    expect(requete.request.method).toBe('POST');
+    expect(requete.request.withCredentials).toBe(true);
+    requete.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('deconnecter déconnecte même si l’API ne répond pas', () => {
+    service.connecter('jean@exemple.fr', 'secret').subscribe();
+    http.expectOne(`${environment.apiUrl}/auth/login`).flush({ accessToken: 'jeton-acces', user: utilisateur });
+
+    service.deconnecter();
+    http.expectOne(`${environment.apiUrl}/auth/logout`).error(new ProgressEvent('error'));
+
+    expect(service.utilisateurConnecte()).toBeNull();
   });
 });
