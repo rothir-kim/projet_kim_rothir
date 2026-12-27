@@ -53,7 +53,9 @@ describe('UserService', () => {
 
   it('connecter garde l’utilisateur et le jeton, et les persiste dans le localStorage', () => {
     service.connecter('jean@exemple.fr', 'secret').subscribe();
-    http.expectOne(`${environment.apiUrl}/auth/login`).flush({ accessToken: 'jeton-acces', user: utilisateur });
+    http
+      .expectOne(`${environment.apiUrl}/auth/login`)
+      .flush({ accessToken: 'jeton-acces', user: utilisateur });
 
     expect(service.utilisateurConnecte()).toEqual(utilisateur);
     const stocke = JSON.parse(localStorage.getItem('auth')!);
@@ -72,7 +74,9 @@ describe('UserService', () => {
 
   it('deconnecter vide l’utilisateur et le localStorage', () => {
     service.connecter('jean@exemple.fr', 'secret').subscribe();
-    http.expectOne(`${environment.apiUrl}/auth/login`).flush({ accessToken: 'jeton-acces', user: utilisateur });
+    http
+      .expectOne(`${environment.apiUrl}/auth/login`)
+      .flush({ accessToken: 'jeton-acces', user: utilisateur });
 
     service.deconnecter();
 
@@ -94,7 +98,9 @@ describe('UserService', () => {
 
   it('deconnecter déconnecte même si l’API ne répond pas', () => {
     service.connecter('jean@exemple.fr', 'secret').subscribe();
-    http.expectOne(`${environment.apiUrl}/auth/login`).flush({ accessToken: 'jeton-acces', user: utilisateur });
+    http
+      .expectOne(`${environment.apiUrl}/auth/login`)
+      .flush({ accessToken: 'jeton-acces', user: utilisateur });
 
     service.deconnecter();
     http.expectOne(`${environment.apiUrl}/auth/logout`).error(new ProgressEvent('error'));

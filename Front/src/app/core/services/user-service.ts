@@ -32,7 +32,11 @@ export class UserService {
   // withCredentials : le navigateur garde le cookie du jeton de rafraîchissement renvoyé par l'API
   connecter(email: string, password: string): Observable<User> {
     return this.http
-      .post<ReponseConnexion>(`${this.urlAuth}/login`, { email, password }, { withCredentials: true })
+      .post<ReponseConnexion>(
+        `${this.urlAuth}/login`,
+        { email, password },
+        { withCredentials: true },
+      )
       .pipe(
         // tap range l'utilisateur et le jeton dans le store, map ne renvoie au composant que l'utilisateur
         tap(({ user, accessToken }) => this.store.dispatch(new Login({ user, accessToken }))),

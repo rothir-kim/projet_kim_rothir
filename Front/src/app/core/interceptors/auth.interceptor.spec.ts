@@ -50,7 +50,9 @@ describe('authInterceptor', () => {
   it('n’ajoute rien quand personne n’est connecté', () => {
     http.get(`${api}/pollutions`).subscribe({ error: () => undefined });
 
-    expect(controleur.expectOne(`${api}/pollutions`).request.headers.has('Authorization')).toBe(false);
+    expect(controleur.expectOne(`${api}/pollutions`).request.headers.has('Authorization')).toBe(
+      false,
+    );
   });
 
   it('n’envoie jamais le jeton à un autre site', () => {
@@ -58,7 +60,9 @@ describe('authInterceptor', () => {
     http.get('https://data.geopf.fr/geocodage/search').subscribe();
 
     expect(
-      controleur.expectOne('https://data.geopf.fr/geocodage/search').request.headers.has('Authorization'),
+      controleur
+        .expectOne('https://data.geopf.fr/geocodage/search')
+        .request.headers.has('Authorization'),
     ).toBe(false);
   });
 
@@ -67,7 +71,9 @@ describe('authInterceptor', () => {
     http.post(`${api}/auth/login`, {}).subscribe();
     http.post(`${api}/users`, {}).subscribe();
 
-    expect(controleur.expectOne(`${api}/auth/login`).request.headers.has('Authorization')).toBe(false);
+    expect(controleur.expectOne(`${api}/auth/login`).request.headers.has('Authorization')).toBe(
+      false,
+    );
     expect(controleur.expectOne(`${api}/users`).request.headers.has('Authorization')).toBe(false);
   });
 
@@ -75,7 +81,9 @@ describe('authInterceptor', () => {
     connecter();
     http.get(`${api}/users`).subscribe();
 
-    expect(controleur.expectOne(`${api}/users`).request.headers.get('Authorization')).toBe('Bearer jeton-acces');
+    expect(controleur.expectOne(`${api}/users`).request.headers.get('Authorization')).toBe(
+      'Bearer jeton-acces',
+    );
   });
 
   it('sur une erreur 401, renouvelle la session puis rejoue la requête avec le nouveau jeton', () => {
@@ -103,8 +111,12 @@ describe('authInterceptor', () => {
     controleur.expectOne(`${api}/users`).flush({}, refus);
     controleur.expectOne(`${api}/auth/refresh`).flush({ accessToken: 'frais', user: utilisateur });
 
-    expect(controleur.expectOne(`${api}/pollutions`).request.headers.get('Authorization')).toBe('Bearer frais');
-    expect(controleur.expectOne(`${api}/users`).request.headers.get('Authorization')).toBe('Bearer frais');
+    expect(controleur.expectOne(`${api}/pollutions`).request.headers.get('Authorization')).toBe(
+      'Bearer frais',
+    );
+    expect(controleur.expectOne(`${api}/users`).request.headers.get('Authorization')).toBe(
+      'Bearer frais',
+    );
   });
 
   it('si le renouvellement échoue, déconnecte et renvoie vers /connexion', () => {
@@ -119,7 +131,9 @@ describe('authInterceptor', () => {
     expect(erreurRecue).toBe(true);
     expect(store.selectSnapshot(AuthState.isAuthenticated)).toBe(false);
     expect(store.selectSnapshot(AuthState.accessToken)).toBeNull();
-    expect(navigation).toHaveBeenCalledWith(['/connexion'], { queryParams: { retour: routeur.url } });
+    expect(navigation).toHaveBeenCalledWith(['/connexion'], {
+      queryParams: { retour: routeur.url },
+    });
   });
 
   it('une erreur autre que 401 est transmise sans renouvellement', () => {
@@ -127,7 +141,9 @@ describe('authInterceptor', () => {
     let statut = 0;
     http.get(`${api}/pollutions`).subscribe({ error: (e) => (statut = e.status) });
 
-    controleur.expectOne(`${api}/pollutions`).flush({}, { status: 500, statusText: 'Server Error' });
+    controleur
+      .expectOne(`${api}/pollutions`)
+      .flush({}, { status: 500, statusText: 'Server Error' });
 
     expect(statut).toBe(500);
     controleur.expectNone(`${api}/auth/refresh`);

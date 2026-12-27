@@ -65,7 +65,9 @@ describe('SessionService', () => {
     let echec = false;
     service.rafraichir().subscribe({ error: () => (echec = true) });
 
-    http.expectOne(url).flush({ message: 'Session expirée' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne(url)
+      .flush({ message: 'Session expirée' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(echec).toBe(true);
     expect(store.selectSnapshot(AuthState.accessToken)).toBe('ancien');
