@@ -17,7 +17,6 @@
   padding: 0.85rem 1.25rem;
 }
 
-// Le nom penche un peu quand on le survole
 .entete__marque {
   display: inline-block;
   color: var(--accent);
@@ -25,11 +24,6 @@
   font-size: 2rem;
   line-height: 1;
   text-decoration: none;
-  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
-
-  &:hover {
-    transform: rotate(-6deg) scale(1.08);
-  }
 }
 
 .entete__navigation {
