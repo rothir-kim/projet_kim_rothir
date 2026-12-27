@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconeOeil } from '../../../shared/icone-oeil/icone-oeil';
 import { UserService } from '../../../core/services/user-service';
 import { champInvalide } from '../../../shared/utilitaires/champ-invalide';
 import { messageErreurHttp } from '../../../shared/utilitaires/message-erreur-http';
+import { FORMAT_EMAIL } from '../../../shared/validateurs/email.validateur';
 import { nonVide } from '../../../shared/validateurs/non-vide.validateur';
 
 @Component({
@@ -32,7 +33,10 @@ export class Connexion {
   erreur = signal('');
 
   formulaire = new FormGroup({
-    login: new FormControl('', { nonNullable: true, validators: [nonVide] }),
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [nonVide, Validators.pattern(FORMAT_EMAIL)],
+    }),
     motDePasse: new FormControl('', { nonNullable: true, validators: [nonVide] }),
   });
 
@@ -47,12 +51,12 @@ export class Connexion {
       this.formulaire.markAllAsTouched();
       return;
     }
-    const { login, motDePasse } = this.formulaire.getRawValue();
+    const { email, motDePasse } = this.formulaire.getRawValue();
 
     this.erreur.set('');
     this.envoiEnCours.set(true);
     this.serviceUser
-      .connecter(login.trim(), motDePasse)
+      .connecter(email.trim(), motDePasse)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.routeur.navigateByUrl(this.pageDeRetour ?? '/pollutions'),
