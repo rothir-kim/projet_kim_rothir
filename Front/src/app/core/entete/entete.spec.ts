@@ -29,6 +29,7 @@ describe('Entete : déconnexion', () => {
         provideRouter([
           { path: 'pollutions', component: PageVide },
           { path: 'pollutions/:id', component: PageVide },
+          { path: 'connexion', component: PageVide },
           { path: 'formulaire', component: PageVide, canDeactivate: [() => autoriserSortie] },
         ]),
       ],
@@ -52,12 +53,12 @@ describe('Entete : déconnexion', () => {
     expect(connecte()).toBe(false);
   });
 
-  it('déconnecte depuis une fiche et revient à la liste', async () => {
+  it('déconnecte depuis une fiche et renvoie vers la connexion', async () => {
     await routeur.navigateByUrl('/pollutions/3');
     await cliquerSurDeconnexion();
 
     expect(connecte()).toBe(false);
-    expect(routeur.url).toBe('/pollutions');
+    expect(routeur.url).toBe('/connexion');
   });
 
   it('déconnecte depuis la liste avec un paramètre dans l’adresse', async () => {

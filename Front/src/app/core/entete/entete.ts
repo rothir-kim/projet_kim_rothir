@@ -25,6 +25,8 @@ export class Entete {
     this.routeur.navigate(['/pollutions']).then((pageQuittee) => {
       if (pageQuittee || dejaSurLaListe) {
         this.serviceUser.deconnecter();
+        // Les pages sont réservées aux personnes connectées : on renvoie vers la connexion
+        this.routeur.navigate(['/connexion']);
       }
     });
   }
