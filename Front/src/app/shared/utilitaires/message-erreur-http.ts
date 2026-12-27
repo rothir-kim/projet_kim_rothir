@@ -20,7 +20,7 @@ export function messageErreurHttp(erreur: unknown): string {
     case 400:
       return detailsApi(erreur) ?? 'Les données envoyées sont invalides. Vérifiez les champs du formulaire.';
     case 401:
-      return 'Login ou mot de passe incorrect.';
+      return 'Email ou mot de passe incorrect.';
     case 404:
       return "L'élément demandé n'existe pas ou a été supprimé.";
     case 409:
