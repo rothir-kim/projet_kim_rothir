@@ -18,10 +18,10 @@
 
   <form [formGroup]="formulaire" (ngSubmit)="seConnecter()" novalidate>
     <div class="champ">
-      <label for="login">Login</label>
-      <input id="login" type="text" formControlName="login" autocomplete="username" />
-      @if (invalide(formulaire.controls.login)) {
-        <span class="champ__erreur">Le login est requis.</span>
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="nom@exemple.fr" />
+      @if (invalide(formulaire.controls.email)) {
+        <span class="champ__erreur">Saisissez un email valide.</span>
       }
     </div>
 

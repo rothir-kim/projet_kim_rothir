@@ -12,3 +12,9 @@ export interface User {
 export interface UserSaisie extends Omit<User, 'id'> {
   motDePasse: string;
 }
+
+// Réponse de l'API à la connexion et au rafraîchissement de session
+export interface ReponseConnexion {
+  accessToken: string;
+  user: User;
+}

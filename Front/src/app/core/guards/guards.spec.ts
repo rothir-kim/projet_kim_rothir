@@ -32,13 +32,13 @@ describe('guards d’authentification', () => {
   });
 
   it('connexionGuard laisse passer si connecté', () => {
-    store.dispatch(new Login(utilisateur));
+    store.dispatch(new Login({ user: utilisateur, accessToken: 'jeton-acces' }));
 
     expect(executer(() => connexionGuard({} as never, { url: '/utilisateurs' } as never))).toBe(true);
   });
 
   it('connexionGuard bloque de nouveau après une déconnexion', () => {
-    store.dispatch(new Login(utilisateur));
+    store.dispatch(new Login({ user: utilisateur, accessToken: 'jeton-acces' }));
     store.dispatch(new Logout());
 
     expect(executer(() => connexionGuard({} as never, { url: '/x' } as never))).toBeInstanceOf(UrlTree);
@@ -53,7 +53,7 @@ describe('guards d’authentification', () => {
   });
 
   it('connexionMatchGuard laisse passer si connecté', () => {
-    store.dispatch(new Login(utilisateur));
+    store.dispatch(new Login({ user: utilisateur, accessToken: 'jeton-acces' }));
 
     expect(executer(() => connexionMatchGuard({} as never, [], {} as never))).toBe(true);
   });
@@ -63,7 +63,7 @@ describe('guards d’authentification', () => {
   });
 
   it('inviteGuard renvoie un utilisateur connecté vers /pollutions', () => {
-    store.dispatch(new Login(utilisateur));
+    store.dispatch(new Login({ user: utilisateur, accessToken: 'jeton-acces' }));
     const resultat = executer(() => inviteGuard({} as never, {} as never));
 
     expect(routeur.serializeUrl(resultat as UrlTree)).toBe('/pollutions');

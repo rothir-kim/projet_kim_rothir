@@ -15,6 +15,10 @@ describe('messageErreurHttp', () => {
     expect(messageErreurHttp(erreur)).toContain('invalides');
   });
 
+  it('parle d’email et de mot de passe pour une erreur 401', () => {
+    expect(messageErreurHttp(new HttpErrorResponse({ status: 401 }))).toBe('Email ou mot de passe incorrect.');
+  });
+
   it('prévient quand le serveur ne répond pas', () => {
     expect(messageErreurHttp(new HttpErrorResponse({ status: 0 }))).toContain('injoignable');
   });

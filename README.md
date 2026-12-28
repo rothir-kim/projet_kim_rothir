@@ -115,7 +115,7 @@ Les deux jetons sont signés avec des secrets différents, lus dans l'environnem
 
 Pour tester dans Postman : `POST /api/auth/login` avec `{ "email": "…", "password": "…" }`, puis envoyer `Authorization: Bearer <accessToken>` sur `GET /api/pollutions`. Pour tester l'expiration, lancer l'API avec `JWT_DUREE_ACCES=5s`.
 
-Le front (Angular) ne gère pas encore ces jetons : l'envoi du header et la page de connexion seront faits au TP07.
+Le front (Angular) gère ces jetons : voir « Authentification côté front » plus bas.
 
 ### Organisation du code (`api/src/`)
 
@@ -172,28 +172,33 @@ npm test
 
 | Adresse | Rôle |
 |---|---|
-| `/pollutions` | Liste des pollutions, avec filtres |
+| `/pollutions` | Liste des pollutions, avec filtres (connexion requise) |
 | `/pollutions/nouvelle` | Déclarer une pollution (connexion requise) |
 | `/pollutions/:id` | Détail d'une pollution |
 | `/pollutions/:id/modifier` | Modifier une pollution (connexion requise) |
-| `/favoris` | Liste des pollutions mises en favori, avec un bouton pour tout vider (avec confirmation) |
+| `/favoris` | Liste des pollutions mises en favori, avec un bouton pour tout vider (avec confirmation, connexion requise) |
 | `/utilisateurs` | Liste des utilisateurs (connexion requise) |
 | `/inscription` | Créer un compte (critères du mot de passe, adresse proposée par le service de l'IGN), puis retour à la connexion |
-| `/connexion` | Se connecter (connexion fictive, l'utilisateur est gardé dans le navigateur) |
+| `/connexion` | Se connecter avec son email et son mot de passe (l'utilisateur et le jeton d'accès sont gardés dans le navigateur) |
 
 Les favoris sont gérés par un store NGXS (`src/app/core/states/favorites/`), comme l'utilisateur connecté. Ils sont gardés dans le `localStorage` du navigateur et restent donc après un rechargement de la page. Une étoile sur chaque carte et sur la page de détail permet de les ajouter ou de les retirer, et le lien « Favoris » de l'entête affiche leur nombre.
 
-Sans connexion, on peut seulement consulter les pollutions. Les guards sont dans `src/app/core/guards/` :
+Sans connexion, seules les pages `/connexion` et `/inscription` sont accessibles : l'API exige un jeton pour tout le reste. Les guards sont dans `src/app/core/guards/` :
 
 - `connexionGuard` (`canActivate`) : protège la création et la modification. Sans connexion, il renvoie vers `/connexion?retour=…`, puis on revient sur la page demandée après s'être connecté.
-- `connexionMatchGuard` (`canMatch`) : protège toute la partie `/utilisateurs`, dont le code n'est même pas téléchargé sans connexion.
+- `connexionMatchGuard` (`canMatch`) : protège les parties `/pollutions`, `/favoris` et `/utilisateurs`, dont le code n'est même pas téléchargé sans connexion.
 - `inviteGuard` : une personne déjà connectée qui ouvre `/connexion` est renvoyée vers la liste.
 - `modificationsNonEnregistreesGuard` (`canDeactivate`) : demande confirmation avant de quitter le formulaire de pollution avec des modifications non enregistrées.
 
 Chaque partie de l'appli (`features/pollutions`, `features/auth`, `features/utilisateurs`) a son fichier de routes, chargé à la demande avec `loadChildren` (lazy loading).
 
 Tous les composants utilisent la stratégie `OnPush` : Angular ne les revérifie que si leurs entrées (`input()`) changent, si un événement vient d'eux, ou si un signal qu'ils affichent change. Les données affichées sont donc toujours des signaux, et on crée un nouvel objet au lieu de modifier l'ancien (ex. : les filtres).
-Ces guards ne protègent que l'affichage. L'API, elle, exige un jeton JWT sur ses routes privées, mais le front ne l'envoie pas encore (TP07).
+### Authentification côté front
+
+- **Store** (`core/states/auth/`) : `AuthState` garde l'utilisateur et le jeton d'accès (`accessToken`), persistés dans le `localStorage`. Les actions sont `Login`, `UpdateAccessToken` et `Logout`. Le jeton de rafraîchissement n'est pas dans le store : il reste dans un cookie `HttpOnly` géré par l'API.
+- **Connexion** : `UserService.connecter(email, password)` appelle `POST /api/auth/login`, puis range l'utilisateur et le jeton dans le store. La déconnexion vide le store et prévient l'API (`POST /api/auth/logout`) pour qu'elle révoque le cookie.
+- **Intercepteur** (`core/interceptors/auth.interceptor.ts`, un `HttpInterceptorFn`) : il ajoute `Authorization: Bearer <jeton>` à chaque requête vers l'API, sauf les routes publiques (`/api/auth/*` et l'inscription). Le jeton n'est jamais envoyé à un autre site, comme le service d'adresses.
+- **Session** : si l'API répond `401` (jeton expiré), l'intercepteur demande un nouveau jeton avec `SessionService` (`POST /api/auth/refresh`), puis rejoue la requête. Si plusieurs requêtes expirent en même temps, un seul renouvellement est fait. S'il échoue, la personne est déconnectée et renvoyée vers `/connexion`.
 
 L'URL de l'API dépend de l'environnement (remplacement configuré par `fileReplacements` dans `angular.json`) :
 
